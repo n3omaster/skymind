@@ -1,0 +1,405 @@
+---
+const services = [
+  {
+    id: 'product',
+    title: 'Product engineering',
+    body: 'From a list of requirements to a running SaaS. You bring the idea and the business rules; we build the product in-house, end to end.',
+    wide: true,
+  },
+  {
+    id: 'payments',
+    title: 'Payments & fintech',
+    body: 'Gateways, stablecoin rails, webhooks and reconciliation. Software that moves money, built like it.',
+    wide: false,
+  },
+  {
+    id: 'api',
+    title: 'APIs & integrations',
+    body: 'Clean REST APIs, signed webhooks, plugins and connectors to the tools you already run on.',
+    wide: false,
+  },
+  {
+    id: 'security',
+    title: 'Security & compliance',
+    body: 'Role-based authorization, encrypted secrets, sanctions screening. A starting requirement, never a patch.',
+    wide: false,
+  },
+  {
+    id: 'automation',
+    title: 'Automation & AI',
+    body: 'Take repetitive work off your team with automated workflows and back-office tooling, and AI where it earns its place.',
+    wide: false,
+  },
+  {
+    id: 'realtime',
+    title: 'Realtime data',
+    body: 'Live rates, dashboards and notifications that stay in sync, so decisions get made on current numbers.',
+    wide: true,
+  },
+];
+---
+
+<section id="services" class="section">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker" data-reveal>Services</p>
+      <h2 class="h-section mt-5" data-reveal style="--d:80ms">
+        What comes <span class="grad-text">off the line.</span>
+      </h2>
+      <p class="lede mt-6 max-w-xl" data-reveal style="--d:160ms">
+        One team, one roof. Every part of your product is designed, written and shipped by the same people, so it
+        adapts when your business does.
+      </p>
+    </div>
+
+    <ul class="bento" data-spotlight>
+      {
+        services.map((service, index) => (
+          <li class:list={['card', { wide: service.wide }]} data-reveal style={`--d:${(index % 3) * 90}ms`}>
+            <div class="glyph" data-glyph={service.id} aria-hidden="true">
+              {service.id === 'product' && (
+                <div class="win">
+                  <i /><i /><i />
+                  <span class="code">
+                    <b style="--w:62%" /><b style="--w:38%" /><b style="--w:74%" /><b style="--w:46%" />
+                  </span>
+                </div>
+              )}
+              {service.id === 'payments' && (
+                <div class="coins">
+                  <span /><span /><span />
+                </div>
+              )}
+              {service.id === 'api' && (
+                <svg viewBox="0 0 120 60">
+                  <path d="M14 30 H50 M70 30 H106" class="wire" />
+                  <circle cx="14" cy="30" r="7" class="dot" />
+                  <circle cx="106" cy="30" r="7" class="dot" />
+                  <rect x="48" y="18" width="24" height="24" rx="7" class="hub" />
+                  <circle r="3" class="packet">
+                    <animateMotion dur="2.4s" repeatCount="indefinite" path="M14 30 H106" />
+                  </circle>
+                </svg>
+              )}
+              {service.id === 'security' && (
+                <svg viewBox="0 0 60 60">
+                  <path d="M30 6 L50 14 V30 C50 42 41 50 30 54 C19 50 10 42 10 30 V14 Z" class="shield" />
+                  <path d="M21 30 l6 6 l12 -13" class="check" pathLength="1" />
+                </svg>
+              )}
+              {service.id === 'automation' && (
+                <div class="gears">
+                  <span /><span />
+                </div>
+              )}
+              {service.id === 'realtime' && (
+                <div class="bars">
+                  {Array.from({ length: 14 }, (_, i) => (
+                    <i style={`--n:${i}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <h3>{service.title}</h3>
+            <p>{service.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .head {
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .bento {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 40rem) {
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+  }
+
+  .card {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 19rem;
+    overflow: hidden;
+  }
+
+  h3 {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  .card p {
+    margin-top: 0.5rem;
+    color: var(--color-mute);
+    font-size: 0.97rem;
+    line-height: 1.55;
+  }
+
+  .glyph {
+    height: 6.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .glyph svg {
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* product: a tiny editor window typing itself */
+  .win {
+    position: relative;
+    width: 11rem;
+    height: 100%;
+    border-radius: 0.8rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink-3);
+    padding: 0.6rem 0.75rem;
+  }
+
+  .win > i {
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .code {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+  }
+
+  .code b {
+    height: 0.35rem;
+    width: var(--w);
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-violet), var(--color-sky));
+    transform-origin: 0 50%;
+    animation: type 4s steps(12) infinite;
+  }
+
+  .code b:nth-child(2) {
+    animation-delay: 0.35s;
+    opacity: 0.55;
+  }
+
+  .code b:nth-child(3) {
+    animation-delay: 0.7s;
+  }
+
+  .code b:nth-child(4) {
+    animation-delay: 1.05s;
+    opacity: 0.55;
+  }
+
+  /* payments: coins sliding into a stack */
+  .coins {
+    position: relative;
+    width: 6rem;
+    height: 100%;
+  }
+
+  .coins span {
+    position: absolute;
+    left: 0;
+    bottom: calc(0.4rem + var(--i) * 1.05rem);
+    width: 4.75rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--color-sky), var(--color-indigo));
+    box-shadow:
+      0 0.35rem 0 color-mix(in oklab, var(--color-indigo) 70%, black),
+      0 0 22px rgb(90 209 255 / 0.35);
+    animation: drop 3.6s var(--ease-spring) infinite;
+    animation-delay: calc(var(--i) * 0.25s);
+  }
+
+  .coins span:nth-child(1) {
+    --i: 0;
+  }
+  .coins span:nth-child(2) {
+    --i: 1;
+  }
+  .coins span:nth-child(3) {
+    --i: 2;
+  }
+
+  /* api */
+  .wire {
+    stroke: rgb(255 255 255 / 0.2);
+    stroke-width: 2;
+    stroke-dasharray: 3 5;
+  }
+
+  .dot {
+    fill: var(--color-ink-3);
+    stroke: var(--color-violet);
+    stroke-width: 2;
+  }
+
+  .hub {
+    fill: var(--color-violet);
+    filter: drop-shadow(0 0 10px var(--color-violet));
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hub 2.4s ease-in-out infinite;
+  }
+
+  .packet {
+    fill: var(--color-sky);
+    filter: drop-shadow(0 0 6px var(--color-sky));
+  }
+
+  /* security */
+  .shield {
+    fill: rgb(124 245 181 / 0.08);
+    stroke: #7cf5b5;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 10px rgb(124 245 181 / 0.45));
+  }
+
+  .check {
+    fill: none;
+    stroke: #7cf5b5;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    animation: check 3.4s var(--ease-out) infinite;
+  }
+
+  /* automation: two meshing gears drawn with conic gradients */
+  .gears {
+    position: relative;
+    width: 8rem;
+    height: 100%;
+  }
+
+  .gears span {
+    position: absolute;
+    border-radius: 50%;
+    background: repeating-conic-gradient(var(--color-hot) 0 18deg, transparent 18deg 36deg);
+    mask: radial-gradient(circle, transparent 32%, #000 33% 56%, transparent 57% 68%, #000 69%);
+    -webkit-mask: radial-gradient(circle, transparent 32%, #000 33% 56%, transparent 57% 68%, #000 69%);
+    animation: spin 9s linear infinite;
+  }
+
+  .gears span:nth-child(1) {
+    width: 5rem;
+    height: 5rem;
+    left: 0;
+    top: 0.2rem;
+  }
+
+  .gears span:nth-child(2) {
+    width: 3.5rem;
+    height: 3.5rem;
+    left: 4.25rem;
+    top: 2.9rem;
+    background: repeating-conic-gradient(var(--color-violet) 0 22.5deg, transparent 22.5deg 45deg);
+    animation-duration: 6.3s;
+    animation-direction: reverse;
+  }
+
+  /* realtime: an equaliser of live values */
+  .bars {
+    display: flex;
+    align-items: end;
+    gap: 0.4rem;
+    height: 100%;
+    width: 100%;
+  }
+
+  .bars i {
+    flex: 1;
+    max-width: 1.1rem;
+    height: 100%;
+    border-radius: 0.3rem 0.3rem 0 0;
+    background: linear-gradient(180deg, var(--color-sky), rgb(90 209 255 / 0.08));
+    transform-origin: 50% 100%;
+    animation: level 2.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n) * -0.37s);
+  }
+
+  @keyframes type {
+    0%,
+    10% {
+      transform: scaleX(0);
+    }
+    45%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes drop {
+    0% {
+      transform: translateY(-4.5rem);
+      opacity: 0;
+    }
+    22%,
+    82% {
+      transform: none;
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+
+  @keyframes hub {
+    50% {
+      transform: scale(1.15) rotate(45deg);
+    }
+  }
+
+  @keyframes check {
+    0%,
+    15% {
+      stroke-dashoffset: 1;
+    }
+    45%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes level {
+    from {
+      transform: scaleY(0.18);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+</style>

@@ -1,0 +1,267 @@
+---
+const stations = [
+  {
+    title: 'Discover',
+    body: 'Tell us about the project, your business goals and your constraints. We turn the conversation into a scoped plan with clear requirements.',
+    output: 'a scoped plan',
+  },
+  {
+    title: 'Design',
+    body: 'Flows, interfaces and architecture are decided before the code, so nothing expensive turns up as a surprise later.',
+    output: 'flows + architecture',
+  },
+  {
+    title: 'Build',
+    body: 'In-house development in short cycles. You get punctual updates and working software to click through, not slide decks.',
+    output: 'working builds',
+  },
+  {
+    title: 'Ship & operate',
+    body: 'We launch it, watch it and keep improving it. When your business pivots, the software pivots with it.',
+    output: 'a product in production',
+  },
+];
+---
+
+<!-- On wide screens the section is tall and its content pins, so vertical
+     scroll drives the line horizontally. On small screens it is a plain list. -->
+<section id="process" class="process" data-process style={`--count:${stations.length}`}>
+  <div class="pin">
+    <div class="wrap head">
+      <div>
+        <p class="kicker">Process</p>
+        <h2 class="h-section mt-5">The assembly line.</h2>
+      </div>
+      <p class="lede max-w-sm">Four stations between your idea and a product people use.</p>
+    </div>
+
+    <div class="belt" aria-hidden="true">
+      <div class="belt-fill"></div>
+      <div class="parcel"></div>
+    </div>
+
+    <ol class="track" data-track>
+      {
+        stations.map((station, index) => (
+          <li class="station" data-station>
+            <span class="index">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{station.title}</h3>
+            <p>{station.body}</p>
+            <p class="output">
+              <span aria-hidden="true">→</span> {station.output}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-process]');
+  const track = section?.querySelector<HTMLElement>('[data-track]');
+
+  if (section && track) {
+    const stations = [...track.querySelectorAll<HTMLElement>('[data-station]')];
+    const wide = matchMedia('(min-width: 64rem) and (prefers-reduced-motion: no-preference)');
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      if (!wide.matches) {
+        section.style.removeProperty('--p');
+        section.style.removeProperty('--x');
+        stations.forEach((station) => station.classList.add('is-active'));
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      const distance = rect.height - window.innerHeight;
+      const progress = distance > 0 ? Math.min(1, Math.max(0, -rect.top / distance)) : 0;
+      const overflow = Math.max(0, track.scrollWidth - track.clientWidth);
+      section.style.setProperty('--p', progress.toFixed(4));
+      section.style.setProperty('--x', `${(-progress * overflow).toFixed(1)}px`);
+      const current = Math.min(stations.length - 1, Math.floor(progress * stations.length));
+      stations.forEach((station, index) => station.classList.toggle('is-active', index <= current));
+    };
+
+    const request = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    wide.addEventListener('change', request);
+    update();
+  }
+</script>
+
+<style>
+  .process {
+    --p: 0;
+    --x: 0px;
+    position: relative;
+    padding-block: clamp(5rem, 11vw, 9rem);
+    background: linear-gradient(var(--color-ink), var(--color-ink-2) 30%, var(--color-ink-2) 70%, var(--color-ink));
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .belt {
+    display: none;
+  }
+
+  .track {
+    width: min(100% - 2.5rem, 76rem);
+    margin: 3rem auto 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .station {
+    position: relative;
+    padding: 1.75rem;
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink);
+  }
+
+  .index {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4rem, 9vw, 7.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.22);
+    transition:
+      color 0.6s ease,
+      -webkit-text-stroke-color 0.6s ease;
+  }
+
+  h3 {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    letter-spacing: -0.03em;
+  }
+
+  .station p {
+    margin-top: 0.7rem;
+    color: var(--color-mute);
+    line-height: 1.6;
+  }
+
+  .station .output {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--color-line);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--color-sky);
+  }
+
+  .station.is-active .index {
+    color: var(--color-fog);
+    -webkit-text-stroke-color: transparent;
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .process {
+      /* Most of a viewport of scroll per station, plus one to hold the pin. */
+      height: calc(var(--count) * 85vh + 100vh);
+      padding-block: 0;
+    }
+
+    .pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Conveyor belt: moving dashes, a fill that tracks progress, and a parcel riding it. */
+    .belt {
+      display: block;
+      position: relative;
+      width: min(100% - 2.5rem, 76rem);
+      margin: 3rem auto 0;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 8px, transparent 8px 18px);
+      background-size: 18px 100%;
+      animation: belt 0.7s linear infinite;
+    }
+
+    .belt-fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 50%;
+      transform: scaleX(var(--p));
+      background: linear-gradient(90deg, var(--color-violet), var(--color-sky));
+      box-shadow: 0 0 14px var(--color-violet);
+    }
+
+    .parcel {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--p) * 100%);
+      width: 1.1rem;
+      height: 1.1rem;
+      translate: -50% -50%;
+      /* Turns from a rough idea (square) into a finished product (circle) along the line. */
+      border-radius: calc(var(--p) * 50%);
+      rotate: calc(var(--p) * 540deg);
+      background: var(--color-fog);
+      box-shadow:
+        0 0 0 5px rgb(90 209 255 / 0.18),
+        0 0 28px var(--color-sky);
+    }
+
+    .track {
+      width: auto;
+      margin: 2.5rem 0 0;
+      padding-inline: max(1.25rem, (100vw - 76rem) / 2);
+      display: flex;
+      gap: 1.5rem;
+      overflow: visible;
+      transform: translate3d(var(--x), 0, 0);
+      will-change: transform;
+    }
+
+    .station {
+      flex: 0 0 min(34rem, 42vw);
+      padding: 2.25rem;
+      opacity: 0.4;
+      scale: 0.96;
+      transition:
+        opacity 0.6s ease,
+        scale 0.8s var(--ease-out),
+        border-color 0.6s ease;
+    }
+
+    .station.is-active {
+      opacity: 1;
+      scale: 1;
+      border-color: rgb(168 85 247 / 0.45);
+    }
+  }
+
+  @keyframes belt {
+    to {
+      background-position: 18px 0;
+    }
+  }
+</style>

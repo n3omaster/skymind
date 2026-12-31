@@ -1,0 +1,92 @@
+---
+const items = [
+  'SaaS platforms',
+  'Payment gateways',
+  'REST APIs',
+  'Signed webhooks',
+  'Dashboards',
+  'Automation',
+  'AI integrations',
+  'Compliance tooling',
+  'Realtime data',
+  'E-commerce plugins',
+];
+---
+
+<div class="marquee" aria-label="What we build">
+  <ul class="track">
+    {items.map((item) => <li>{item}</li>)}
+  </ul>
+  <!-- Second copy makes the loop seamless; hidden from assistive tech. -->
+  <ul class="track" aria-hidden="true">
+    {items.map((item) => <li>{item}</li>)}
+  </ul>
+</div>
+
+<style>
+  .marquee {
+    --gap: 2.75rem;
+    display: flex;
+    gap: var(--gap);
+    overflow: hidden;
+    padding-block: 1.6rem;
+    border-block: 1px solid var(--color-line);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .track {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    min-width: 100%;
+    animation: scroll 38s linear infinite;
+  }
+
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.4vw, 2rem);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--color-fog) 55%, transparent);
+    transition: color 0.3s ease;
+  }
+
+  li:hover {
+    color: var(--color-fog);
+  }
+
+  li::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    rotate: 45deg;
+    background: var(--color-violet);
+    box-shadow: 0 0 14px var(--color-violet);
+  }
+
+  @keyframes scroll {
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      overflow-x: auto;
+    }
+
+    .track[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

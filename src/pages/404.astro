@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found" description="This page does not exist.">
+  <section class="lost">
+    <div class="wrap inner">
+      <p class="kicker">Error 404</p>
+      <h1 class="display code" aria-label="404">
+        <span>4</span><span>0</span><span>4</span>
+      </h1>
+      <p class="lede">This part never made it off the line.</p>
+      <a href="/" class="btn" data-magnetic>Back to the factory <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding-block: 8rem 4rem;
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .code {
+    font-size: clamp(7rem, 30vw, 20rem);
+    font-weight: 800;
+    line-height: 0.85;
+  }
+
+  .code span {
+    display: inline-block;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-violet);
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  .code span:nth-child(2) {
+    -webkit-text-stroke-color: var(--color-sky);
+    animation-delay: -1s;
+  }
+
+  .code span:nth-child(3) {
+    animation-delay: -2s;
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-0.06em) rotate(-3deg);
+    }
+  }
+</style>

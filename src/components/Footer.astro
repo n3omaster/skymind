@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import Logo from './Logo.astro';
+import { NAV, SITE, CONTACT_HREF } from '../site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="cols">
+      <div class="about">
+        <a href="/" class="brand" aria-label={`${SITE.shortName} home`}>
+          <Logo uid="ftr" size={30} />
+          <span>{SITE.shortName}</span>
+        </a>
+        <p>{SITE.tagline}</p>
+      </div>
+      <div>
+        <h2>Work</h2>
+        <ul>
+          {
+            projects.map((project) => (
+              <li>
+                <a href={`/work/${project.id}/`}>{project.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>Studio</h2>
+        <ul>
+          {
+            NAV.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+          <li><a href={CONTACT_HREF}>Submit your idea</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="wordmark" aria-hidden="true">SKYMIND</div>
+
+  <div class="wrap legal">
+    <span>© {year} {SITE.legalName}. All rights reserved.</span>
+    <a href="#main">Back to top ↑</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    border-top: 1px solid var(--color-line);
+    padding-top: 4rem;
+    overflow: hidden;
+  }
+
+  .cols {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 48rem) {
+    .cols {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .about p {
+    margin-top: 0.9rem;
+    color: var(--color-mute);
+    max-width: 22rem;
+  }
+
+  h2 {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  li a {
+    color: var(--color-fog);
+    opacity: 0.8;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition:
+      background-size 0.4s var(--ease-out),
+      opacity 0.2s ease;
+  }
+
+  li a:hover {
+    opacity: 1;
+    background-size: 100% 1px;
+  }
+
+  /* Outlined wordmark with a light sweep travelling through the stroke. */
+  .wordmark {
+    margin-top: 3rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4.5rem, 21vw, 19rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    text-align: center;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.14);
+    background: linear-gradient(
+      100deg,
+      transparent 35%,
+      rgb(168 85 247 / 0.55) 47%,
+      rgb(90 209 255 / 0.6) 53%,
+      transparent 65%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: sweep 7s linear infinite;
+    user-select: none;
+    translate: 0 12%;
+  }
+
+  @keyframes sweep {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -130% 0;
+    }
+  }
+
+  .legal {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1.25rem;
+    font-size: 0.82rem;
+    color: var(--color-mute);
+    border-top: 1px solid var(--color-line);
+    background: var(--color-ink);
+  }
+
+  .legal a:hover {
+    color: var(--color-fog);
+  }
+</style>

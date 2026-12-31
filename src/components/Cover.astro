@@ -1,0 +1,585 @@
+---
+/**
+ * Generative project cover. Each `kind` is a small looping SVG scene drawn in
+ * the project's two accent colours, so the portfolio needs no screenshots.
+ */
+interface Props {
+  kind: 'network' | 'chart' | 'scan' | 'stack' | 'chat' | 'blackout' | 'id';
+  accent: string;
+  accent2: string;
+}
+
+const { kind, accent, accent2 } = Astro.props;
+
+const rings = [
+  { r: 44, n: 4, speed: 18 },
+  { r: 78, n: 5, speed: 30 },
+  { r: 112, n: 6, speed: 46 },
+];
+const bars = [38, 52, 61, 80, 96, 118, 142];
+const rows = [0, 1, 2, 3, 4];
+
+// chat: alternating incoming and outgoing message bubbles.
+const bubbles = [
+  { x: 60, y: 34, w: 190, out: false },
+  { x: 150, y: 88, w: 190, out: true },
+  { x: 60, y: 142, w: 150, out: false },
+];
+
+// blackout: a skyline whose windows cut out in a cascade and flicker back.
+const towers = [
+  { x: 52, y: 78, w: 82, h: 150 },
+  { x: 150, y: 44, w: 100, h: 184 },
+  { x: 266, y: 104, w: 82, h: 124 },
+];
+const windows = towers.flatMap((tower, towerIndex) => {
+  const out: { x: number; y: number; n: number }[] = [];
+  for (let y = tower.y + 14; y < tower.y + tower.h - 18; y += 24) {
+    for (let x = tower.x + 12; x < tower.x + tower.w - 14; x += 22) {
+      out.push({ x, y, n: (out.length * 7 + towerIndex * 5) % 13 });
+    }
+  }
+  return out;
+});
+---
+
+<div class="cover" style={`--a:${accent};--b:${accent2}`}>
+  <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {
+      kind === 'network' && (
+        <g transform="translate(200 125)">
+          {rings.map((ring, ringIndex) => (
+            <g>
+              <circle r={ring.r} class="orbit" />
+              <g class="spin" style={`--t:${ring.speed}s;--dir:${ringIndex % 2 ? 'reverse' : 'normal'}`}>
+                {Array.from({ length: ring.n }, (_, i) => {
+                  const angle = (i / ring.n) * Math.PI * 2;
+                  return (
+                    <circle
+                      cx={(Math.cos(angle) * ring.r).toFixed(2)}
+                      cy={(Math.sin(angle) * ring.r).toFixed(2)}
+                      r={ringIndex === 0 ? 5 : 4}
+                      class="node"
+                      style={`--n:${i + ringIndex * 2}`}
+                    />
+                  );
+                })}
+              </g>
+            </g>
+          ))}
+          <circle r="16" class="core" />
+          <circle r="16" class="ping" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'chart' && (
+        <g>
+          {[60, 105, 150, 195].map((y) => (
+            <line x1="0" x2="400" y1={y} y2={y} class="rule" />
+          ))}
+          <path
+            class="area"
+            d="M0 190 L40 176 L80 182 L120 150 L160 158 L200 120 L240 132 L280 92 L320 104 L360 66 L400 74 L400 250 L0 250 Z"
+          />
+          <path
+            class="trace"
+            pathLength="1"
+            d="M0 190 L40 176 L80 182 L120 150 L160 158 L200 120 L240 132 L280 92 L320 104 L360 66 L400 74"
+          />
+          <circle r="5" class="tip">
+            <animateMotion
+              dur="6s"
+              repeatCount="indefinite"
+              keyPoints="0;1;1"
+              keyTimes="0;0.7;1"
+              calcMode="linear"
+              path="M0 190 L40 176 L80 182 L120 150 L160 158 L200 120 L240 132 L280 92 L320 104 L360 66 L400 74"
+            />
+          </circle>
+        </g>
+      )
+    }
+
+    {
+      kind === 'scan' && (
+        <g>
+          {rows.map((row) => (
+            <g transform={`translate(70 ${42 + row * 36})`} class="row" style={`--n:${row}`}>
+              <rect width="260" height="22" rx="11" class="pill" />
+              <rect x="12" y="8" width={90 + ((row * 37) % 70)} height="6" rx="3" class="name" />
+              <path d="M232 11 l5 5 l9 -10" class="tick" pathLength="1" />
+            </g>
+          ))}
+          <rect x="54" width="292" height="3" rx="1.5" class="beam" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'stack' && (
+        <g>
+          <line x1="40" x2="360" y1="210" y2="210" class="rule" />
+          {bars.map((height, i) => (
+            <rect
+              x={58 + i * 42}
+              y={210 - height}
+              width="26"
+              height={height}
+              rx="5"
+              class="bar"
+              style={`--n:${i}`}
+            />
+          ))}
+          <circle cx="323" cy="40" r="9" class="coin" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'chat' && (
+        <g>
+          {bubbles.map((bubble, i) => (
+            <g class:list={['bubble', { out: bubble.out }]} style={`--n:${i}`}>
+              <rect x={bubble.x} y={bubble.y} width={bubble.w} height="40" rx="20" class="shape" />
+              <rect x={bubble.x + 18} y={bubble.y + 13} width={bubble.w - 70} height="5" rx="2.5" class="text" />
+              <rect x={bubble.x + 18} y={bubble.y + 23} width={bubble.w - 110} height="5" rx="2.5" class="text" />
+            </g>
+          ))}
+          <g class="typing">
+            <rect x="150" y="196" width="70" height="30" rx="15" class="shape" />
+            {[0, 1, 2].map((i) => (
+              <circle cx={172 + i * 13} cy="211" r="3.5" class="dot" style={`--n:${i}`} />
+            ))}
+          </g>
+        </g>
+      )
+    }
+
+    {
+      kind === 'blackout' && (
+        <g>
+          <circle cx="330" cy="52" r="20" class="moon" />
+          {towers.map((tower) => (
+            <rect x={tower.x} y={tower.y} width={tower.w} height={tower.h} rx="4" class="tower" />
+          ))}
+          {windows.map((win) => (
+            <rect x={win.x} y={win.y} width="10" height="12" rx="1.5" class="win" style={`--n:${win.n}`} />
+          ))}
+          <line x1="0" x2="400" y1="228" y2="228" class="rule" />
+        </g>
+      )
+    }
+
+    {
+      kind === 'id' && (
+        <g>
+          <rect x="90" y="52" width="220" height="146" rx="16" class="idcard" />
+          <circle cx="146" cy="108" r="26" class="face" />
+          <path d="M112 166 a34 26 0 0 1 68 0 Z" class="face" />
+          <rect x="198" y="88" width="88" height="8" rx="4" class="idline" />
+          <rect x="198" y="108" width="64" height="8" rx="4" class="idline" />
+          <rect x="198" y="128" width="76" height="8" rx="4" class="idline" />
+          <g class="seal">
+            <circle cx="268" cy="166" r="15" class="seal-bg" />
+            <path d="M260 166 l6 6 l11 -12" class="tick" pathLength="1" style="--n:3" />
+          </g>
+          <rect x="78" width="244" height="3" rx="1.5" class="beam idbeam" />
+        </g>
+      )
+    }
+  </svg>
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(80% 90% at 85% 0%, color-mix(in oklab, var(--b) 38%, transparent), transparent 65%),
+      radial-gradient(70% 80% at 10% 100%, color-mix(in oklab, var(--a) 30%, transparent), transparent 65%),
+      var(--color-ink-3);
+  }
+
+  /* Dot-grid texture. */
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(160deg, #000, transparent 70%);
+    -webkit-mask-image: linear-gradient(160deg, #000, transparent 70%);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rule {
+    stroke: rgb(255 255 255 / 0.08);
+    stroke-width: 1;
+  }
+
+  /* network */
+  .orbit {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-dasharray: 2 6;
+  }
+
+  .spin {
+    animation: spin var(--t) linear infinite var(--dir);
+    transform-origin: 0 0;
+  }
+
+  .node {
+    fill: var(--a);
+    filter: drop-shadow(0 0 6px var(--a));
+    animation: node 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--n) * -0.45s);
+  }
+
+  .core {
+    fill: var(--b);
+    filter: drop-shadow(0 0 18px var(--b));
+  }
+
+  .ping {
+    fill: none;
+    stroke: var(--b);
+    stroke-width: 1.5;
+    /* Keep the ring hairline-thin while it scales up. */
+    vector-effect: non-scaling-stroke;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ping 3s var(--ease-out) infinite;
+  }
+
+  /* chart */
+  .area {
+    fill: color-mix(in oklab, var(--a) 16%, transparent);
+    animation: fade 6s ease-in-out infinite;
+  }
+
+  .trace {
+    fill: none;
+    stroke: var(--a);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 8px var(--a));
+    animation: draw 6s linear infinite;
+  }
+
+  .tip {
+    fill: white;
+    filter: drop-shadow(0 0 10px var(--a));
+  }
+
+  /* scan */
+  .pill {
+    fill: rgb(255 255 255 / 0.05);
+    stroke: rgb(255 255 255 / 0.1);
+  }
+
+  .name {
+    fill: rgb(255 255 255 / 0.28);
+  }
+
+  .tick {
+    fill: none;
+    stroke: var(--a);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tick 5s linear infinite;
+    animation-delay: calc(var(--n) * 0.5s);
+  }
+
+  .beam {
+    fill: var(--b);
+    filter: drop-shadow(0 0 10px var(--b));
+    animation: beam 5s linear infinite;
+  }
+
+  /* stack */
+  .bar {
+    fill: var(--a);
+    opacity: calc(0.35 + var(--n) * 0.1);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: grow 5s var(--ease-out) infinite;
+    animation-delay: calc(var(--n) * 0.14s);
+  }
+
+  .coin {
+    fill: var(--b);
+    filter: drop-shadow(0 0 12px var(--b));
+    animation: coin 5s ease-in infinite;
+  }
+
+  /* chat */
+  .bubble {
+    transform-box: fill-box;
+    transform-origin: 0 100%;
+    animation: pop 7s var(--ease-spring) infinite both;
+    animation-delay: calc(var(--n) * 1.1s);
+  }
+
+  .bubble.out {
+    transform-origin: 100% 100%;
+  }
+
+  .bubble .shape {
+    fill: rgb(255 255 255 / 0.07);
+    stroke: rgb(255 255 255 / 0.12);
+  }
+
+  .bubble.out .shape {
+    fill: var(--a);
+    stroke: none;
+    filter: drop-shadow(0 0 14px color-mix(in oklab, var(--a) 60%, transparent));
+  }
+
+  .bubble .text {
+    fill: rgb(255 255 255 / 0.3);
+  }
+
+  .bubble.out .text {
+    fill: rgb(255 255 255 / 0.75);
+  }
+
+  .typing .shape {
+    fill: rgb(255 255 255 / 0.07);
+    stroke: rgb(255 255 255 / 0.12);
+  }
+
+  .typing .dot {
+    fill: var(--b);
+    animation: typing 1.2s ease-in-out infinite;
+    animation-delay: calc(var(--n) * 0.16s);
+  }
+
+  /* blackout */
+  .moon {
+    fill: var(--b);
+    opacity: 0.85;
+    filter: drop-shadow(0 0 22px var(--b));
+  }
+
+  .tower {
+    fill: rgb(7 6 13 / 0.75);
+    stroke: rgb(255 255 255 / 0.12);
+  }
+
+  .win {
+    fill: var(--a);
+    filter: drop-shadow(0 0 4px var(--a));
+    animation: blackout 8s steps(1) infinite;
+    animation-delay: calc(var(--n) * 0.07s);
+  }
+
+  /* id */
+  .idcard {
+    fill: rgb(255 255 255 / 0.05);
+    stroke: rgb(255 255 255 / 0.16);
+  }
+
+  .face {
+    fill: color-mix(in oklab, var(--b) 55%, transparent);
+  }
+
+  .idline {
+    fill: rgb(255 255 255 / 0.22);
+  }
+
+  .seal-bg {
+    fill: color-mix(in oklab, var(--a) 18%, transparent);
+    stroke: var(--a);
+    stroke-width: 1.5;
+  }
+
+  .idbeam {
+    fill: var(--a);
+    filter: drop-shadow(0 0 10px var(--a));
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    7%,
+    84% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    92%,
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes typing {
+    50% {
+      transform: translateY(-4px);
+      opacity: 0.4;
+    }
+  }
+
+  /* Lights hold, stutter, go dark in a cascade, then stutter back on. */
+  @keyframes blackout {
+    0% {
+      opacity: 1;
+    }
+    38% {
+      opacity: 0.25;
+    }
+    40% {
+      opacity: 1;
+    }
+    43% {
+      opacity: 0.08;
+    }
+    80% {
+      opacity: 0.7;
+    }
+    82% {
+      opacity: 0.08;
+    }
+    85% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes node {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes ping {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(7.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes draw {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    70%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes fade {
+    0%,
+    25% {
+      opacity: 0;
+    }
+    70%,
+    92% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes beam {
+    0% {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    60% {
+      transform: translateY(220px);
+      opacity: 1;
+    }
+    68%,
+    100% {
+      transform: translateY(220px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tick {
+    0%,
+    8% {
+      stroke-dashoffset: 1;
+    }
+    16%,
+    88% {
+      stroke-dashoffset: 0;
+    }
+    96%,
+    100% {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes grow {
+    0% {
+      transform: scaleY(0);
+    }
+    28%,
+    86% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes coin {
+    0%,
+    30% {
+      transform: translateY(-70px);
+      opacity: 0;
+    }
+    38% {
+      opacity: 1;
+    }
+    52%,
+    86% {
+      transform: translateY(18px);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(18px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trace,
+    .tick {
+      stroke-dashoffset: 0;
+    }
+
+    .beam {
+      opacity: 0;
+    }
+  }
+</style>

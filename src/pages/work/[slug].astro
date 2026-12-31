@@ -1,0 +1,233 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Contact from '../../components/Contact.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+
+<Base title={data.title} description={data.summary}>
+  <article class="project" style={`--accent:${data.accent};--accent2:${data.accent2}`}>
+    <header class="wrap top">
+      <a href="/#work" class="back"><span aria-hidden="true">←</span> All work</a>
+      <p class="kicker status">{data.status === 'live' ? 'Live product' : 'In the works'}</p>
+      <h1 class="display title" style={`view-transition-name:title-${project.id}`}>{data.title}</h1>
+      <p class="tagline">{data.tagline}</p>
+    </header>
+
+    <div class="wrap">
+      <div class="frame" style={`view-transition-name:cover-${project.id}`}>
+        <Cover kind={data.cover} accent={data.accent} accent2={data.accent2} />
+      </div>
+    </div>
+
+    <div class="wrap body">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside>
+        <dl>
+          <div>
+            <dt>Summary</dt>
+            <dd>{data.summary}</dd>
+          </div>
+          {
+            data.tags.length > 0 && (
+              <div>
+                <dt>Category</dt>
+                <dd>
+                  <ul class="tags">
+                    {data.tags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Built by</dt>
+            <dd>SkyMind, in-house</dd>
+          </div>
+        </dl>
+        {
+          data.url && (
+            <a href={data.url} class="btn visit" target="_blank" rel="noopener">
+              Visit {new URL(data.url).hostname.replace(/^www\./, '')}
+              <span class="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      next.id !== project.id && (
+        <a href={`/work/${next.id}/`} class="next">
+          <div class="wrap next-inner">
+            <span class="kicker">Next project</span>
+            <span class="display next-title">
+              {next.data.title} <span aria-hidden="true">→</span>
+            </span>
+          </div>
+        </a>
+      )
+    }
+  </article>
+  <Contact />
+</Base>
+
+<style>
+  .top {
+    padding-top: clamp(8rem, 16vw, 11rem);
+  }
+
+  .back {
+    display: inline-flex;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--color-mute);
+    transition: color 0.2s ease;
+  }
+
+  .back:hover {
+    color: var(--color-fog);
+  }
+
+  .status {
+    display: flex;
+    margin-top: 2.5rem;
+    color: var(--accent);
+  }
+
+  .title {
+    width: fit-content;
+    margin-top: 1.25rem;
+    font-size: clamp(3rem, 10vw, 8rem);
+  }
+
+  .tagline {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--color-fog) 75%, transparent);
+    text-wrap: balance;
+  }
+
+  .frame {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    aspect-ratio: 16 / 8;
+    border-radius: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+  }
+
+  @media (max-width: 40rem) {
+    .frame {
+      aspect-ratio: 16 / 11;
+      border-radius: 1.25rem;
+    }
+  }
+
+  .body {
+    display: grid;
+    gap: 3rem;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  @media (min-width: 56rem) {
+    .body {
+      grid-template-columns: 1.6fr 1fr;
+      gap: 5rem;
+    }
+
+    aside {
+      position: sticky;
+      top: 7rem;
+      align-self: start;
+    }
+  }
+
+  dl {
+    display: grid;
+  }
+
+  dl > div {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+    margin-bottom: 0.5rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tags li {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-size: 0.8rem;
+  }
+
+  .visit {
+    margin-top: 1.5rem;
+    width: 100%;
+  }
+
+  .next {
+    display: block;
+    border-block: 1px solid var(--color-line);
+    padding-block: clamp(3rem, 7vw, 5rem);
+    transition: background 0.5s ease;
+  }
+
+  .next:hover {
+    background: var(--color-ink-2);
+  }
+
+  .next-inner {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .next-title {
+    font-size: clamp(2.25rem, 7vw, 5.5rem);
+    transition: translate 0.6s var(--ease-out);
+  }
+
+  .next:hover .next-title {
+    translate: 1rem 0;
+  }
+</style>

@@ -13,8 +13,6 @@ let charIndex = 0;
   <div class="hero-grid" aria-hidden="true"></div>
 
   <div class="wrap hero-inner">
-    <p class="kicker hero-kicker">Software factory</p>
-
     <h1 class="display hero-title" aria-label={`${lines.join(' ')} ${finale}`}>
       {
         lines.map((line) => (
@@ -112,17 +110,7 @@ let charIndex = 0;
     text-align: center;
   }
 
-  .hero-kicker {
-    padding: 0.5rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-line);
-    background: rgb(7 6 13 / 0.5);
-    backdrop-filter: blur(8px);
-    animation: rise 1s var(--ease-out) both;
-  }
-
   .hero-title {
-    margin-top: 1.75rem;
     /* Capped by viewport height too, so the buttons stay above the fold on short screens. */
     font-size: clamp(3.4rem, min(12.5vw, 14.5svh), 10.5rem);
     font-weight: 750;

@@ -1,0 +1,209 @@
+---
+import { getCollection } from 'astro:content';
+import Cover from './Cover.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<section id="work" class="section">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kicker" data-reveal>Portfolio</p>
+        <h2 class="h-section mt-5" data-reveal style="--d:80ms">Shipped from <br class="hidden sm:block" />the factory.</h2>
+      </div>
+      <p class="lede max-w-md" data-reveal style="--d:160ms">
+        Products we designed, built and keep running, plus one still on the line. Each started the same way yours
+        will: as an idea and a list of requirements.
+      </p>
+    </div>
+
+    <ul class="grid">
+      {
+        projects.map((project, index) => (
+          <li data-reveal style={`--d:${(index % 2) * 120}ms`}>
+            <a href={`/work/${project.id}/`} class="work-card" data-tilt="4">
+              <div class="frame" style={`view-transition-name:cover-${project.id}`}>
+                <Cover kind={project.data.cover} accent={project.data.accent} accent2={project.data.accent2} />
+                <span class:list={['status', project.data.status]}>
+                  {project.data.status === 'live' ? 'Live' : 'In the works'}
+                </span>
+              </div>
+              <div class="info">
+                <span class="num">{String(index + 1).padStart(2, '0')}</span>
+                <div class="text">
+                  <h3 style={`view-transition-name:title-${project.id}`}>{project.data.title}</h3>
+                  <p>{project.data.tagline}</p>
+                </div>
+                <span class="go" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
+              <ul class="tags" aria-label="Categories">
+                {project.data.tags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 52rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    /* Offset the right column for a staggered, editorial rhythm. */
+    .grid > li:nth-child(even) {
+      margin-top: 4.5rem;
+    }
+  }
+
+  .work-card {
+    display: block;
+    padding: 0.6rem;
+    border-radius: 1.75rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink-2);
+  }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  .frame :global(.cover) {
+    transition: scale 1.2s var(--ease-out);
+  }
+
+  .work-card:hover .frame :global(.cover) {
+    scale: 1.06;
+  }
+
+  .status {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgb(7 6 13 / 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-line);
+  }
+
+  .status::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: #7cf5b5;
+    box-shadow: 0 0 8px #7cf5b5;
+  }
+
+  /* Amber, blinking dot for projects that have not launched yet. */
+  .status.building::before {
+    background: #ffb347;
+    box-shadow: 0 0 8px #ffb347;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+
+  .info {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    padding: 1.4rem 1rem 0.5rem;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-mute);
+    padding-top: 0.55rem;
+  }
+
+  .text {
+    flex: 1;
+  }
+
+  h3 {
+    width: fit-content;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .text p {
+    margin-top: 0.4rem;
+    color: var(--color-mute);
+  }
+
+  .go {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-size: 1.1rem;
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      rotate 0.5s var(--ease-spring);
+  }
+
+  .work-card:hover .go {
+    background: var(--color-fog);
+    color: var(--color-ink);
+    rotate: 45deg;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem 0.9rem 3.1rem;
+  }
+
+  .tags li {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    font-size: 0.75rem;
+    color: var(--color-mute);
+  }
+</style>

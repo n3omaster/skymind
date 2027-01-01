@@ -1,0 +1,105 @@
+---
+import Logo from './Logo.astro';
+import { NAV, SITE, CONTACT_HREF } from '../site';
+---
+
+<header class="site-header" data-header>
+  <div class="bar">
+    <a href="/" class="brand" aria-label={`${SITE.shortName} home`}>
+      <Logo uid="hdr" size={30} />
+      <span>{SITE.shortName}</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a href={CONTACT_HREF} class="btn btn-sm">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    padding: 0.9rem 1rem 0;
+    pointer-events: none;
+    view-transition-name: site-header;
+  }
+
+  .bar {
+    pointer-events: auto;
+    width: min(100%, 62rem);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0.5rem 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition:
+      background 0.4s ease,
+      border-color 0.4s ease,
+      backdrop-filter 0.4s ease;
+  }
+
+  .site-header.is-scrolled .bar {
+    background: rgb(14 12 26 / 0.72);
+    border-color: var(--color-line);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand :global(svg) {
+    transition: rotate 0.9s var(--ease-out);
+  }
+
+  .brand:hover :global(svg) {
+    rotate: 180deg;
+  }
+
+  nav ul {
+    display: none;
+    gap: 0.25rem;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--color-mute);
+    transition:
+      color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  nav a:hover {
+    color: var(--color-fog);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  @media (min-width: 48rem) {
+    nav ul {
+      display: flex;
+    }
+  }
+</style>

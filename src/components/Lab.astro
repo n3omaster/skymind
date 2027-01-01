@@ -1,0 +1,358 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../site';
+
+const word = 'PACOTILLA';
+const needles = Array.from({ length: 84 });
+---
+
+<section id="lab" class="section">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker" data-reveal>Pacotilla Lab</p>
+      <h2 class="h-section mt-5" data-reveal style="--d:80ms">
+        The shiny stuff, <span class="grad-text">on purpose.</span>
+      </h2>
+      <p class="lede mt-6 max-w-xl" data-reveal style="--d:160ms">
+        Motion is part of the product, not decoration on top of it. A few toys from the workbench: hover them, poke
+        them, see what moves.
+      </p>
+    </div>
+
+    <div class="tiles" data-spotlight>
+      <!-- 1. Variable-font type that swells toward the pointer -->
+      <article class="card tile tile-type" data-reveal>
+        <div class="stage type-stage" data-typelab aria-label={word} role="img">
+          {
+            [...word].map((letter, index) => (
+              <span data-letter style={`--i:${index}`} aria-hidden="true">
+                {letter}
+              </span>
+            ))
+          }
+        </div>
+        <footer>
+          <h3>Elastic type</h3>
+          <p>A variable font whose weight follows your cursor.</p>
+        </footer>
+      </article>
+
+      <!-- 2. Holographic card with 3D tilt -->
+      <article class="card tile tile-holo" data-reveal style="--d:90ms">
+        <div class="stage holo-stage">
+          <div class="pass" data-tilt="16">
+            <div class="pass-top">
+              <Logo uid="pass" size={26} />
+              <span>{SITE.shortName}</span>
+            </div>
+            <div class="pass-body">
+              <small>Factory pass</small>
+              <strong>Admit one idea</strong>
+            </div>
+            <div class="foil" aria-hidden="true"></div>
+          </div>
+        </div>
+        <footer>
+          <h3>Holo foil</h3>
+          <p>3D tilt with a light-reactive foil layer.</p>
+        </footer>
+      </article>
+
+      <!-- 3. Needle field -->
+      <article class="card tile tile-needles" data-reveal>
+        <div class="stage needle-stage" data-needles aria-hidden="true">
+          {needles.map((_, index) => <i style={`--dl:${(((index % 12) + Math.floor(index / 12)) * 0.12).toFixed(2)}s`} />)}
+        </div>
+        <footer>
+          <h3>Magnetic field</h3>
+          <p>Eighty-four needles, all pointing at you.</p>
+        </footer>
+      </article>
+
+      <!-- 4. Text scramble -->
+      <article class="card tile tile-scramble" data-reveal style="--d:90ms" data-scramble-host>
+        <div class="stage scramble-stage">
+          <p
+            class="scramble"
+            data-scramble="Your idea, our code.|Idea in, product out.|Built in-house.|Shipped, then improved."
+            aria-live="off"
+          >
+            Your idea, our code.
+          </p>
+        </div>
+        <footer>
+          <h3>Decoder</h3>
+          <p>Hover or tap to decode the next line.</p>
+        </footer>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/lab.ts';
+</script>
+
+<style>
+  .head {
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .tiles {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 56rem) {
+    .tiles {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tile-type,
+    .tile-scramble {
+      grid-column: span 3;
+    }
+
+    .tile-holo,
+    .tile-needles {
+      grid-column: span 2;
+    }
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 17rem;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.5rem;
+  }
+
+  .tile footer {
+    padding: 1.1rem 1.5rem 1.4rem;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .tile h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .tile footer p {
+    color: var(--color-mute);
+    font-size: 0.9rem;
+  }
+
+  /* ---- 1. Elastic type ---- */
+  .type-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 8.4vw, 6rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    cursor: crosshair;
+    user-select: none;
+  }
+
+  .type-stage span {
+    display: inline-block;
+    font-variation-settings: 'wght' 200;
+    transform-origin: 50% 100%;
+    transition:
+      font-variation-settings 0.25s ease-out,
+      transform 0.25s ease-out,
+      color 0.25s ease-out;
+    /* Idle wave so the tile is alive before anyone touches it. */
+    animation: wave 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.14s);
+  }
+
+  .type-stage:global(.is-live) span {
+    animation: none;
+    transition-duration: 0.08s;
+  }
+
+  @keyframes wave {
+    0%,
+    100% {
+      font-variation-settings: 'wght' 200;
+    }
+    50% {
+      font-variation-settings: 'wght' 800;
+    }
+  }
+
+  /* ---- 2. Holo pass ---- */
+  .holo-stage {
+    perspective: 900px;
+  }
+
+  .pass {
+    position: relative;
+    width: min(100%, 16rem);
+    aspect-ratio: 5 / 6.4;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: linear-gradient(150deg, #1d1836, #0c0a17 60%);
+    box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.9);
+    overflow: hidden;
+  }
+
+  .pass-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .pass-body small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  .pass-body strong {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  /* Rainbow foil whose position tracks the pointer (--px/--py come from the tilt script). */
+  .foil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at var(--px) var(--py), rgb(255 255 255 / 0.55), transparent 45%),
+      repeating-linear-gradient(
+        115deg,
+        #ff5fd2 0%,
+        #a855f7 8%,
+        #5ad1ff 16%,
+        #7cf5b5 24%,
+        #ffe066 32%,
+        #ff5fd2 40%
+      );
+    background-size:
+      100% 100%,
+      300% 300%;
+    background-position:
+      0 0,
+      var(--px) var(--py);
+    mix-blend-mode: color-dodge;
+    opacity: 0.32;
+    transition: opacity 0.4s ease;
+    animation: foil 8s ease-in-out infinite alternate;
+  }
+
+  .pass:global(.is-tilting) .foil {
+    opacity: 0.7;
+    animation: none;
+  }
+
+  @keyframes foil {
+    from {
+      background-position:
+        0 0,
+        0% 0%;
+    }
+    to {
+      background-position:
+        0 0,
+        100% 100%;
+    }
+  }
+
+  /* ---- 3. Needles ---- */
+  .needle-stage {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0;
+    place-items: center;
+    padding: 1.5rem;
+    cursor: crosshair;
+  }
+
+  .needle-stage i {
+    display: block;
+    width: 0.9rem;
+    height: 2px;
+    margin-block: 0.72rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-violet), var(--color-sky));
+    opacity: 0.4;
+    transition:
+      transform 0.5s var(--ease-out),
+      opacity 0.5s ease;
+    /* Idle ripple travelling across the grid. */
+    animation: sway 4s ease-in-out infinite;
+    animation-delay: var(--dl);
+  }
+
+  .needle-stage:global(.is-live) i {
+    animation: none;
+    transition-duration: 0.12s;
+  }
+
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-35deg);
+    }
+    50% {
+      transform: rotate(35deg);
+    }
+  }
+
+  /* ---- 4. Scramble ---- */
+  .scramble-stage {
+    cursor: pointer;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 100% 2rem;
+  }
+
+  .scramble {
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 3vw, 2rem);
+    letter-spacing: -0.01em;
+    white-space: pre;
+    color: var(--color-fog);
+    text-align: center;
+  }
+
+  .scramble::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin-left: 0.2em;
+    vertical-align: text-bottom;
+    background: var(--color-sky);
+    animation: blink 1s steps(1) infinite;
+  }
+</style>
